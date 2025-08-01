@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Reel Downloader</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='media/reeluthao_logo.jpeg') }}" type="image/jpeg">
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon_io/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon_io/favicon-16x16.png">
+    <link rel="manifest" href="favicon_io/site.webmanifest">
+
+</head>
+<body>
+    <!-- Header -->
+    <div class="logo-wrapper" style="text-align: center; padding-top: 10px;">
+    <img src="{{ url_for('static', filename='media/reeluthao_logo.jpeg') }}" alt="Reeluthao Logo" style="height: 80px;">
+</div>
+
+    <div class="container">
+        <div class="header" style="text-align: center;">
+    <h1>Instagram Reels and Audio Downloader ⬇️</h1>
+    <p>Effortlessly save your favorite content</p>
+    <!-- Banner Image -->
+    <img src="{{ url_for('static', filename='media/reeluthao_banner.jpeg') }}" alt="Reeluthao Banner" style="max-width: 100%; height: auto; margin-top: 10px;">
+</div>
+  
+        <!-- Tab Navigation -->
+        <div class="tab-container">
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="reels">🎬 Reels</button>
+                <button class="tab-btn" data-tab="audio">🎵 Audio Only</button>
+            </div>
+            
+            <!-- Reels Tab Content -->
+            <div id="reels-tab" class="tab-content active">
+                <form id="reelsForm" class="download-form">
+                    <div class="form-group">
+                        <label for="reelsUrl">Instagram Reel URL:</label>
+                        <input type="url" id="reelsUrl" placeholder="https://www.instagram.com/reel/..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Download Type:</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="reelsVideo" name="reelsType" value="video" checked>
+                                <label for="reelsVideo">🎥 Video with Audio</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="reelsAudio" name="reelsType" value="audio">
+                                <label for="reelsAudio">🎵 Audio Only (MP3)</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="reelsVideoOptions" class="video-options">
+                        <div class="form-group">
+                            <label for="reelsFormat">Output Format:</label>
+                            <select id="reelsFormat" name="format" class="select-input">
+                                <option value="mp4">MP4</option>
+                                <option value="avi">AVI</option>
+                                <option value="mov">MOV</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reelsQuality">Video Quality:</label>
+                            <select id="reelsQuality" name="quality" class="select-input">
+                                <option value="high">High (Original)</option>
+                                <option value="medium" selected>Medium (720p)</option>
+                                <option value="low">Low (480p)</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        
+                        <div id="reelsCustomResolution" class="custom-resolution" style="display: none;">
+                            <div class="resolution-inputs">
+                                <div>
+                                    <label for="reelsCustomWidth">Width:</label>
+                                    <input type="number" id="reelsCustomWidth" placeholder="1280" min="100" max="4096">
+                                </div>
+                                <div>
+                                    <label for="reelsCustomHeight">Height:</label>
+                                    <input type="number" id="reelsCustomHeight" placeholder="720" min="100" max="4096">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reelsCompression">Compression:</label>
+                            <select id="reelsCompression" name="compression" class="select-input">
+                                <option value="none">None (Largest file)</option>
+                                <option value="light" selected>Light (Good quality)</option>
+                                <option value="medium">Medium (Balanced)</option>
+                                <option value="heavy">Heavy (Smallest file)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">Download Reel</button>
+                        <button type="button" class="btn-secondary" onclick="clearReelsForm()">Clear</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Audio Only Tab Content -->
+            <div id="audio-tab" class="tab-content">
+                <form id="audioForm" class="download-form">
+                    <div class="form-group">
+                        <label for="audioUrl">Instagram Reel URL:</label>
+                        <input type="url" id="audioUrl" placeholder="https://www.instagram.com/reel/..." required>
+                    </div>
+                    
+                    <div class="info-box">
+                        <p>🎵 This will extract only the audio from the Instagram reel and save it as an MP3 file.</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="audioQuality">Audio Quality:</label>
+                        <select id="audioQuality" name="audioQuality" class="select-input">
+                            <option value="high">High (320 kbps)</option>
+                            <option value="medium" selected>Medium (192 kbps)</option>
+                            <option value="low">Low (128 kbps)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">Download Audio</button>
+                        <button type="button" class="btn-secondary" onclick="clearAudioForm()">Clear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Processing your request...</p>
+        </div>
+        
+        <div id="message"></div>
+        
+        <div class="disclaimer">
+            <strong>⚠️ Disclaimer:</strong> This tool is for educational purposes only. Please respect Instagram's terms of service and copyright laws. Only download content you have permission to use.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 20px; font-size: 0.9rem; color: #888;">
+    Made with ❤️ by <a href="https://github.com/surajit00007" target="_blank" style="color: #6c63ff; text-decoration: none;">@surajit00007</a>
+    </footer>
+
+    <script>
+        // Tab switching functionality
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabName = this.getAttribute('data-tab');
+                
+                // Remove active class from all tabs and buttons
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                
+                // Add active class to clicked button and corresponding tab
+                this.classList.add('active');
+                document.getElementById(tabName + '-tab').classList.add('active');
+                
+                // Clear any existing messages
+                document.getElementById('message').innerHTML = '';
+            });
+        });
+
+        // Reels tab functionality
+        document.querySelectorAll('input[name="reelsType"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const videoOptions = document.getElementById('reelsVideoOptions');
+                if (this.value === 'video') {
+                    videoOptions.style.display = 'block';
+                } else {
+                    videoOptions.style.display = 'none';
+                }
+            });
+        });
+
+        // Show/hide custom resolution inputs for reels
+        document.getElementById('reelsQuality').addEventListener('change', function() {
+            const customResolution = document.getElementById('reelsCustomResolution');
+            if (this.value === 'custom') {
+                customResolution.style.display = 'block';
+            } else {
+                customResolution.style.display = 'none';
+            }
+        });
+
+        // Reels form submission
+        document.getElementById('reelsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const url = document.getElementById('reelsUrl').value;
+            const type = document.querySelector('input[name="reelsType"]:checked').value;
+            const format = document.getElementById('reelsFormat').value;
+            const quality = document.getElementById('reelsQuality').value;
+            const compression = document.getElementById('reelsCompression').value;
+            const customWidth = document.getElementById('reelsCustomWidth').value;
+            const customHeight = document.getElementById('reelsCustomHeight').value;
+            
+            await handleDownload(url, type, format, quality, compression, customWidth, customHeight, 'reels');
+        });
+
+        // Audio form submission
+        document.getElementById('audioForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const url = document.getElementById('audioUrl').value;
+            const audioQuality = document.getElementById('audioQuality').value;
+            
+            await handleDownload(url, 'audio', 'mp3', audioQuality, 'light', null, null, 'audio');
+        });
+
+        // Common download handler
+        async function handleDownload(url, type, format, quality, compression, customWidth, customHeight, source) {
+            const loading = document.getElementById('loading');
+            const message = document.getElementById('message');
+            
+            // Show loading
+            loading.style.display = 'block';
+            message.innerHTML = '';
+            
+            try {
+                const requestData = {
+                    url: url,
+                    type: type
+                };
+
+                // Add video-specific options only if downloading video
+                if (type === 'video') {
+                    requestData.format = format;
+                    requestData.quality = quality;
+                    requestData.compression = compression;
+                    
+                    if (quality === 'custom' && customWidth && customHeight) {
+                        requestData.custom_width = customWidth;
+                        requestData.custom_height = customHeight;
+                    }
+                } else if (source === 'audio') {
+                    // For audio-only tab, map audio quality to video quality for backend compatibility
+                    requestData.audio_quality = quality;
+                }
+
+                const response = await fetch('/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    let qualityInfo = '';
+                    if (result.type === 'video') {
+                        qualityInfo = `<br><small>Format: ${result.format.toUpperCase()}, Quality: ${result.quality}, Compression: ${result.compression}</small>`;
+                    } else if (source === 'audio') {
+                        qualityInfo = `<br><small>Audio Quality: ${quality}</small>`;
+                    }
+                    
+                    const downloadType = type === 'video' ? 'Video' : 'Audio';
+                    message.innerHTML = `
+                        <div class="message success">
+                            ✅ ${downloadType} downloaded successfully!
+                            ${qualityInfo}
+                            <br>
+                            <a href="/download_file/${result.filename}" class="download-link" download>
+                                📥 Download ${result.filename}
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    message.innerHTML = `
+                        <div class="message error">
+                            ❌ Error: ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                message.innerHTML = `
+                    <div class="message error">
+                        ❌ Network error: ${error.message}
+                    </div>
+                `;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        function clearReelsForm() {
+            document.getElementById('reelsUrl').value = '';
+            document.getElementById('reelsVideo').checked = true;
+            document.getElementById('reelsFormat').value = 'mp4';
+            document.getElementById('reelsQuality').value = 'medium';
+            document.getElementById('reelsCompression').value = 'light';
+            document.getElementById('reelsCustomWidth').value = '';
+            document.getElementById('reelsCustomHeight').value = '';
+            document.getElementById('reelsVideoOptions').style.display = 'block';
+            document.getElementById('reelsCustomResolution').style.display = 'none';
+            document.getElementById('message').innerHTML = '';
+        }
+
+        function clearAudioForm() {
+            document.getElementById('audioUrl').value = '';
+            document.getElementById('audioQuality').value = 'medium';
+            document.getElementById('message').innerHTML = '';
+        }
+    </script>
+
+</body>
+</html>
